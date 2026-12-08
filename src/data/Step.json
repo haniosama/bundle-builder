@@ -1,5 +1,11 @@
 [
-  { "id": "cameras", "title": "Choose your cameras", "icon": "camera", "nextLabel": "Next: Choose your sensors" },
+  {
+    "id": "cameras",
+    "title": "Choose your cameras",
+    "icon": "camera",
+    "nextLabel": "Next: Choose your sensors",
+    "nextStepId": "sensors"
+  },
   { "id": "plan", "title": "Choose your plan", "icon": "shield" },
   { "id": "sensors", "title": "Choose your sensors", "icon": "sensor" },
   { "id": "extras", "title": "Add extra protection", "icon": "box" }

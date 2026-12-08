@@ -1,13 +1,10 @@
-import { formatMoney } from "../utils";
+import type { PriceProps } from "../types";
+import { formatMoney } from "../utils/utils";
 
 
-interface PriceProps {
-  price: number;
-  originalPrice?: number;
-}
 
-const Price = ({ price, originalPrice }: PriceProps) => (
-  <span className="flex items-center gap-1 text-sm">
+const Price = ({ price, originalPrice, className = "" }: PriceProps) => (
+  <span className={`flex items-center gap-1 text-sm ${className}`}>
     {originalPrice !== undefined && originalPrice > price && (
       <s className="text-sale">
         <span className="sr-only">Original price </span>
@@ -15,7 +12,7 @@ const Price = ({ price, originalPrice }: PriceProps) => (
       </s>
     )}
     <span className="font-semibold text-brand">
-      {price === 0 ? 'FREE' : formatMoney(price)}
+      {price === 0 ? "FREE" : formatMoney(price)}
     </span>
   </span>
 );

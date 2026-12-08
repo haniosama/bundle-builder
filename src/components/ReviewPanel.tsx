@@ -1,10 +1,19 @@
 import products from "../data/Product.json";
-import type { ReviewLine, ReviewPanelProps } from "../types";
+import type { ReviewLine } from "../types";
 import { formatMoney } from "../utils/utils";
-
 import Price from "./Price";
 import QuantityStepper from "./QuantityStepper";
 
+interface ReviewPanelProps {
+  lines: ReviewLine[];
+  total: number;
+  compareTotal: number;
+  savings: number;
+  onQuantityChange: (key: string, quantity: number) => void;
+  onSave?: () => void;
+  onCheckout?: () => void;
+  saveStatus?: "idle" | "saved" | "error";
+}
 
 const GROUPS: { id: ReviewLine["group"]; label: string }[] = [
   { id: "cameras", label: "Cameras" },
@@ -23,6 +32,7 @@ const ReviewPanel = ({
   onQuantityChange,
   onSave,
   onCheckout,
+  saveStatus = "idle",
 }: ReviewPanelProps) => {
   return (
     <section
@@ -195,6 +205,17 @@ const ReviewPanel = ({
         >
           {review.saveLabel}
         </button>
+
+        <p
+          role="status"
+          className={`min-h-4 text-center text-xs ${
+            saveStatus === "error" ? "text-sale" : "text-save"
+          }`}
+        >
+          {saveStatus === "saved" && "Your system was saved."}
+          {saveStatus === "error" &&
+            "Couldn't save. Browser storage may be blocked."}
+        </p>
       </div>
     </section>
   );

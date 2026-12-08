@@ -1,5 +1,6 @@
-import { useReducer, type ReactNode } from "react";
+import { useReducer, useState, type ReactNode } from "react";
 import { FiBox, FiRadio, FiShield } from "react-icons/fi";
+
 import AccordionStep from "./components/AccordionStep";
 import ProductCard from "./components/ProductCard";
 import ReviewPanel from "./components/ReviewPanel";
@@ -13,6 +14,7 @@ import {
   keyOf,
 } from "./store/BundleReducer";
 import { getSummary } from "./utils/pricing";
+import { loadState, saveState, serialize } from "./utils/storage";
 
 const STEP_ICONS: Record<string, ReactNode> = {
   camera: <CameraIcon className="size-5" />,
@@ -28,13 +30,28 @@ const centerLastOnTablet =
   "sm:max-xl:col-span-2 sm:max-xl:mx-auto sm:max-xl:w-1/2";
 
 function App() {
+  // Start from the saved system if there is one, otherwise from the design's defaults.
   const [state, dispatch] = useReducer(
     bundleReducer,
     undefined,
-    createInitialState,
+    () => loadState() ?? createInitialState(),
   );
   const { openStep, quantities, activeVariants } = state;
   const summary = getSummary(state);
+
+  // "Saved" is shown only while the current configuration matches what was saved.
+  const [lastSave, setLastSave] = useState<{
+    snapshot: string;
+    ok: boolean;
+  } | null>(null);
+  const saveStatus =
+    lastSave && lastSave.snapshot === serialize(state)
+      ? lastSave.ok
+        ? "saved"
+        : "error"
+      : "idle";
+  const handleSave = () =>
+    setLastSave({ snapshot: serialize(state), ok: saveState(state) });
 
   const isProductSelected = (productId: string) =>
     Object.entries(quantities).some(
@@ -132,6 +149,8 @@ function App() {
           onQuantityChange={(key, quantity) =>
             dispatch({ type: "setQuantity", key, quantity })
           }
+          onSave={handleSave}
+          saveStatus={saveStatus}
         />
       </div>
     </main>
